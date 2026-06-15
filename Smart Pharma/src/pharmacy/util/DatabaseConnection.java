@@ -1,0 +1,53 @@
+package pharmacy.util;
+
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+
+/**
+ * Singleton class to manage database connections.
+ * Configure your MySQL credentials below before running.
+ */
+public class DatabaseConnection {
+
+    // =============================================
+    // CONFIGURE YOUR DATABASE SETTINGS HERE
+    // =============================================
+    private static final String HOST = "localhost";
+    private static final String PORT = "3306";
+    private static final String DATABASE = "smart_pharmacy";
+    private static final String USERNAME = "root";
+    private static final String PASSWORD = "sumaia00000000"; // Set your MySQL password here
+    // =============================================
+
+    private static final String URL = "jdbc:mysql://" + HOST + ":" + PORT + "/" + DATABASE
+            + "?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC";
+
+    private static Connection connection = null;
+
+    private DatabaseConnection() {}
+
+    public static Connection getConnection() throws SQLException {
+        if (connection == null || connection.isClosed()) {
+            try {
+                Class.forName("com.mysql.cj.jdbc.Driver");
+                connection = DriverManager.getConnection(URL, USERNAME, PASSWORD);
+                System.out.println("[DB] Connection established successfully.");
+            } catch (ClassNotFoundException e) {
+                throw new SQLException("MySQL JDBC Driver not found. Add mysql-connector-java.jar to your classpath.", e);
+            }
+        }
+        return connection;
+    }
+
+    public static void closeConnection() {
+        if (connection != null) {
+            try {
+                connection.close();
+                System.out.println("[DB] Connection closed.");
+            } catch (SQLException e) {
+                System.err.println("[DB] Error closing connection: " + e.getMessage());
+            }
+        }
+    }
+}
